@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twitch VOD timestamp calculator for League of Legends games</title>
+<meta name="description" content="Free calculator: enter when your League game started, when the streamer's Twitch broadcast started and the in-game time of your fight, and get a Twitch VOD link that opens at that moment.">
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1d2125;background:#fbfbfa;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+header{padding:22px 0 6px}
+.logo{font-weight:700;font-size:20px;letter-spacing:-.01em;color:#1d2125;text-decoration:none}
+.logo b{color:#b42318}
+h1{font-size:30px;line-height:1.2;margin:18px 0 10px;letter-spacing:-.01em}
+h2{font-size:21px;margin:36px 0 8px}
+p.lead{font-size:18px;color:#3b444c;margin:0 0 18px}
+a{color:#b42318}
+ul,ol{padding-left:22px}
+li{margin:6px 0}
+form.tool{background:#fff;border:1px solid #dfe2e5;border-radius:10px;padding:16px;margin:20px 0 6px}
+.f{margin:0 0 14px}
+.f label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+.f .h{font-size:13px;color:#5b656e;margin:2px 0 0}
+input{font:inherit;font-size:16px;padding:7px 9px;border:1px solid #c9ced3;border-radius:6px;box-sizing:border-box;max-width:100%}
+input[type=text],input[type=url]{width:100%}
+.two{display:flex;gap:12px;flex-wrap:wrap}
+.two .f{flex:1 1 200px}
+.out{background:#fbeae8;border:1px solid #f0c9c4;border-radius:8px;padding:12px 14px;margin-top:6px;font-variant-numeric:tabular-nums}
+.out .big{font-size:22px;font-weight:700;color:#8a1c12}
+.out .err{color:#8a1c12;font-weight:600}
+.cap{font-size:14px;color:#5b656e;margin:6px 0 0}
+code{background:#f0f1f2;border-radius:4px;padding:1px 4px;font-size:14px}
+.note{background:#fff;border:1px solid #e2e4e6;border-left:3px solid #b42318;border-radius:6px;padding:12px 14px;margin:24px 0}
+.cta{display:inline-block;background:#b42318;color:#fff;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600}
+footer{margin:44px 0 30px;font-size:13px;color:#6b747c;border-top:1px solid #e2e4e6;padding-top:14px}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+<h1>Twitch VOD timestamp calculator for League games</h1>
+<p class="lead">You know a streamer was in your game. Enter three times and get a link that opens their saved broadcast at your fight. Everything runs in your browser; nothing is sent anywhere.</p>
+
+<form class="tool" id="tool" onsubmit="return false">
+  <div class="two">
+    <div class="f"><label for="gs">Your game started</label><input type="datetime-local" id="gs" step="1">
+      <p class="h">From your match history or a stats site (hover "hours ago").</p></div>
+    <div class="f"><label for="bs">Their broadcast started</label><input type="datetime-local" id="bs" step="1">
+      <p class="h">Twitch → Videos → Past Broadcasts (hover the date).</p></div>
+  </div>
+  <div class="two">
+    <div class="f"><label for="ft">Your fight, in-game clock</label><input type="text" id="ft" placeholder="18:05" inputmode="numeric">
+      <p class="h">mm:ss, from the kill timeline or memory.</p></div>
+    <div class="f"><label for="ld">Loading screen, seconds</label><input type="number" id="ld" value="90" min="0" max="600">
+      <p class="h">Usually 60–120. The link starts 10 s early.</p></div>
+  </div>
+  <div class="f"><label for="vod">VOD link or video ID (optional)</label><input type="url" id="vod" placeholder="https://www.twitch.tv/videos/1234567890">
+    <p class="h">Paste it and the result becomes a clickable link.</p></div>
+  <div class="out" id="out" aria-live="polite">Fill in the two start times and the fight time.</div>
+</form>
+<p class="cap">Enter both start times in the same time zone. If the result says the game is before the broadcast, one of the times is probably an hour off.</p>
+
+<h2>How the calculation works</h2>
+<p>Position in the VOD = (game start &minus; broadcast start) + loading screen + in-game time of the fight. The link uses Twitch's <code>?t=1h08m25s</code> parameter, minus ten seconds so you see the lead-up. Streams usually run a few seconds behind the game, so scrub forward a little if needed.</p>
+
+<h2>Where to get each time</h2>
+<ul>
+<li><b>Game start:</b> League stats sites show each match's exact start time. The League client shows date and game length.</li>
+<li><b>Broadcast start:</b> on the streamer's channel open <i>Videos</i>, then <i>Past Broadcasts</i>. The tooltip on the date shows when the stream began.</li>
+<li><b>Fight time:</b> any kill timeline, or "the dragon fight around 18 minutes".</li>
+</ul>
+<p>Not sure which of the nine other players streams, or whether the VOD still exists? The step-by-step guide covers that: <a href="https://seenonstream.netlify.app/was-i-on-stream-league/?utm_source=github&amp;utm_medium=repo&amp;utm_campaign=vod-calc">how to find your League game in a streamer's Twitch VOD</a>.</p>
+
+<p class="cap">MIT licence. Hosted version and the step-by-step guide: <a href="https://seenonstream.netlify.app/vod-timestamp/?utm_source=github&amp;utm_medium=repo&amp;utm_campaign=vod-calc">seenonstream.netlify.app/vod-timestamp</a>.</p>
+</main>
+<footer class="wrap"><p>Not affiliated with Riot Games or Twitch.</p></footer>
+
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function parseClock(s){s=(s||'').trim(); if(!s) return null; var p=s.split(':').map(Number); if(p.some(isNaN)) return null;
+    if(p.length===1) return p[0]*60; if(p.length===2) return p[0]*60+p[1]; if(p.length===3) return p[0]*3600+p[1]*60+p[2]; return null;}
+  function hms(t){var h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=Math.floor(t%60);return h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+  function tparam(t){var h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=Math.floor(t%60);return (h?h+'h':'')+(m<10&&h?'0':'')+m+'m'+(s<10?'0':'')+s+'s';}
+  function vodId(v){v=(v||'').trim(); var m=v.match(/videos\/(\d+)/)||v.match(/^(\d{6,})$/); return m?m[1]:null;}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function calc(){
+    var out=$('out'), gs=$('gs').value, bs=$('bs').value, ft=parseClock($('ft').value), ld=Number($('ld').value)||0;
+    if(!gs||!bs||ft===null){out.innerHTML='Fill in the two start times and the fight time.';return;}
+    var diff=(new Date(gs)-new Date(bs))/1000;
+    if(isNaN(diff)){out.innerHTML='<span class="err">Could not read one of the dates.</span>';return;}
+    if(diff<0){out.innerHTML='<span class="err">The game starts '+hms(-diff)+' before the broadcast.</span> Check that both times are in the same time zone.';return;}
+    if(diff>48*3600){out.innerHTML='<span class="err">That is more than 48 hours into the broadcast.</span> Check the dates.';return;}
+    var at=diff+ld+ft, link=Math.max(0,at-10), id=vodId($('vod').value), tp=tparam(link);
+    var html='Your fight is at <span class="big">'+hms(at)+'</span> in the VOD.<br>';
+    if(id){var u='https://www.twitch.tv/videos/'+id+'?t='+tp; html+='Open: <a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u)+'</a>';}
+    else html+='Add <code>?t='+tp+'</code> to the video link.';
+    out.innerHTML=html;
+  }
+  ['gs','bs','ft','ld','vod'].forEach(function(id){$(id).addEventListener('input',calc);});
+})();
+</script>
+</body>
+</html>

@@ -12,7 +12,7 @@ saved broadcast. Works for any game with an in-game clock: change the loading-sc
 - Paste a VOD URL or video ID and the link becomes clickable.
 
 Hosted version, plus a guide to finding which of the other players streams and whether the VOD still exists:
-https://seenonstream.netlify.app/vod-timestamp/?utm_source=github&utm_medium=repo&utm_campaign=vod-calc
+https://seenonstream.netlify.app/vod-timestamp/?utm_source=github-own&utm_medium=content&utm_campaign=022-seenonstream-lol-waitlist
 
 ## Worked example
 
